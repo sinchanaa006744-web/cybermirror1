@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CyberMirror | Security Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="/"><span class="brand-mark">C</span><span>CYBER<span class="brand-light">MIRROR</span><small>SECURITY CONSOLE</small></span></a>
+    <div class="side-label">WORKSPACE</div>
+    <a class="nav-item active" href="#overview"><span>◫</span> Overview</a>
+    <a class="nav-item" href="#scanners"><span>⌕</span> Security scanners</a>
+    <a class="nav-item" href="#history"><span>◷</span> Scan history</a>
+    <div class="sidebar-bottom">
+      <div class="side-label">SYSTEM STATUS</div>
+      <div class="connection"><i></i><span>Local engine ready</span></div>
+      <div class="side-note">Your scans run locally. Reputation lookups are optional.</div>
+      <div class="side-version">CYBERMIRROR · MINI PROJECT</div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="breadcrumb">Workspace <span>/</span> Overview</div>
+      <div class="top-actions"><span class="local-pill"><i></i> LOCAL INSTANCE</span><div class="avatar">CM</div></div>
+    </header>
+
+    <section id="overview" class="welcome">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-line"></span> SMART CYBERSECURITY SCANNING SYSTEM</div>
+        <h1>See your digital world<br><em>more clearly.</em></h1>
+        <p class="welcome-copy">One unified place to check system protection, inspect files and review website reputation.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="shield"><span>✓</span></div><div class="hero-chip chip-top">THREAT VISIBILITY <b>ACTIVE</b></div>
+        <div class="hero-chip chip-bottom"><span class="pulse"></span> SCAN ENGINE READY</div>
+      </div>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-card"><div class="stat-top"><span>SCANS PERFORMED</span><span class="stat-icon">⌁</span></div><strong>{{ total }}</strong><small>Saved in local scan history</small></div>
+      <div class="stat-card"><div class="stat-top"><span>HIGH-RISK RESULTS</span><span class="stat-icon alert">!</span></div><strong>{{ high }}</strong><small>Findings requiring attention</small></div>
+      <div class="stat-card"><div class="stat-top"><span>SCANNING MODULES</span><span class="stat-icon">◈</span></div><strong>03</strong><small>System · File · Website</small></div>
+      <div class="stat-card"><div class="stat-top"><span>REPUTATION API</span><span class="stat-icon">⌘</span></div><strong class="api-state">{{ "Connected" if vt_configured else "Optional" }}</strong><small>{{ "VirusTotal key detected" if vt_configured else "Add an API key to enable lookups" }}</small></div>
+    </section>
+
+    <section id="scanners" class="section-block">
+      <div class="section-heading"><div><div class="eyebrow">YOUR SECURITY TOOLKIT</div><h2>Choose a scan</h2><p>Run a focused check. Results will appear here and be saved to history.</p></div><span class="module-count">03 MODULES</span></div>
+      <div class="scanner-grid">
+        <article class="scanner-card system-card">
+          <div class="card-head"><div class="module-icon">▣</div><span class="module-number">01 / SYSTEM</span></div>
+          <h3>System scan</h3><p>Review key Windows protection indicators and a sample of installed applications.</p>
+          <ul><li>Firewall profiles</li><li>Microsoft Defender status</li><li>Windows Update service</li><li>Installed applications</li></ul>
+          <button class="primary-btn" id="systemBtn" onclick="runSystemScan()">Run system scan <span>↗</span></button>
+          <div class="card-foot">READ-ONLY WINDOWS CHECKS</div>
+        </article>
+        <article class="scanner-card file-card">
+          <div class="card-head"><div class="module-icon">⌗</div><span class="module-number">02 / FILE</span></div>
+          <h3>File scan</h3><p>Generate a cryptographic fingerprint and optionally check its known reputation.</p>
+          <ul><li>Local SHA-256 hash</li><li>File size and metadata</li><li>Optional VirusTotal hash lookup</li></ul>
+          <form id="fileForm">
+            <label class="file-picker" for="fileInput"><span>＋</span><span id="fileLabel">Choose a file to inspect</span><input id="fileInput" type="file" required></label>
+            <button class="primary-btn" type="submit" id="fileBtn">Scan selected file <span>↗</span></button>
+          </form>
+          <div class="card-foot">FILE IS NOT UPLOADED TO VIRUSTOTAL</div>
+        </article>
+        <article class="scanner-card web-card">
+          <div class="card-head"><div class="module-icon">◎</div><span class="module-number">03 / WEBSITE</span></div>
+          <h3>Website scan</h3><p>Validate a URL and check an existing VirusTotal reputation record when configured.</p>
+          <ul><li>HTTP / HTTPS URL validation</li><li>Existing URL reputation</li><li>Malicious and suspicious counts</li></ul>
+          <form id="urlForm">
+            <label class="input-label" for="urlInput">WEBSITE ADDRESS</label>
+            <input class="url-input" id="urlInput" name="url" placeholder="https://example.com" autocomplete="url" required>
+            <button class="primary-btn" type="submit" id="urlBtn">Check website <span>↗</span></button>
+          </form>
+          <div class="card-foot">DOES NOT OPEN OR EXECUTE THE WEBSITE</div>
+        </article>
+      </div>
+    </section>
+
+    <section id="results" class="results-section hidden">
+      <div class="section-heading"><div><div class="eyebrow">SCAN OUTPUT</div><h2>Analysis results</h2><p id="resultSubtitle">Your latest scan details.</p></div><button class="ghost-btn" id="reportBtn">↓ Download report</button></div>
+      <div id="resultPanel" class="result-panel"></div>
+    </section>
+
+    <section id="history" class="section-block history-section">
+      <div class="section-heading"><div><div class="eyebrow">ACTIVITY LOG</div><h2>Recent scan history</h2><p>Your latest checks, stored on this computer.</p></div><button class="ghost-btn" onclick="loadHistory()">↻ Refresh</button></div>
+      <div class="table-wrap"><table><thead><tr><th>SCAN TYPE</th><th>TARGET</th><th>RISK</th><th>DATE & TIME</th></tr></thead><tbody id="historyBody">
+      {% for item in recent %}
+        <tr><td><span class="type-dot"></span>{{ item.scan_type }}</td><td class="target-cell">{{ item.target }}</td><td><span class="risk-badge risk-{{ item.risk|lower }}">{{ item.risk }}</span></td><td>{{ item.created_at }}</td></tr>
+      {% else %}
+        <tr><td colspan="4" class="empty-state">No scans yet. Run one of the three scanners to begin.</td></tr>
+      {% endfor %}
+      </tbody></table></div>
+    </section>
+
+    <footer><span>CYBERMIRROR <b>·</b> SEE THE RISKS. UNDERSTAND THE THREATS. STAY SECURE.</span><span>LOCAL PROTOTYPE · {{ os_name|upper }}</span></footer>
+  </main>
+</div>
+<div id="toast" class="toast"></div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
