@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+cybermirror.db
+reports/*
+!.gitkeep
+.env
